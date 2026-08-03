@@ -1,0 +1,29 @@
+{
+  "name": "ecool-question-crawler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Low-frequency local crawler for fe.ecool.fun learning data",
+  "scripts": {
+    "crawl": "tsx src/cli.ts crawl",
+    "crawl:free": "tsx src/cli.ts crawl --scope=free",
+    "crawl:vip": "tsx src/cli.ts crawl --scope=vip",
+    "crawl:all": "tsx src/cli.ts crawl --scope=all",
+    "stats": "tsx src/cli.ts stats",
+    "export": "tsx src/cli.ts export",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/**/*.test.ts"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.2.0",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
