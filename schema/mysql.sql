@@ -110,6 +110,54 @@ CREATE TABLE IF NOT EXISTS tag_categories (
   KEY idx_tag_order (enabled, sort_order, id)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS question_tags (
+  question_id BIGINT UNSIGNED NOT NULL,
+  tag_category_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(3) NOT NULL,
+  PRIMARY KEY (question_id, tag_category_id),
+  KEY idx_question_tags_category (tag_category_id, question_id),
+  CONSTRAINT fk_question_tags_question
+    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
+  CONSTRAINT fk_question_tags_category
+    FOREIGN KEY (tag_category_id) REFERENCES tag_categories(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS question_tag_override_state (
+  question_id BIGINT UNSIGNED PRIMARY KEY,
+  updated_at DATETIME(3) NOT NULL,
+  CONSTRAINT fk_tag_override_state_question
+    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS question_tag_overrides (
+  question_id BIGINT UNSIGNED NOT NULL,
+  tag_category_id BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (question_id, tag_category_id),
+  KEY idx_tag_overrides_category (tag_category_id, question_id),
+  CONSTRAINT fk_tag_overrides_question
+    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
+  CONSTRAINT fk_tag_overrides_category
+    FOREIGN KEY (tag_category_id) REFERENCES tag_categories(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS question_types (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  value VARCHAR(50) NOT NULL UNIQUE,
+  display_name VARCHAR(100) NOT NULL,
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL,
+  updated_at DATETIME(3) NOT NULL,
+  KEY idx_question_types_order (enabled, sort_order, id)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO question_types (
+  value, display_name, enabled, sort_order, created_at, updated_at
+)
+SELECT DISTINCT category, category, 1, 100, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3)
+FROM questions
+WHERE category IS NOT NULL AND TRIM(category) <> '';
+
 CREATE TABLE IF NOT EXISTS tag_category_sync_state (
   source_site VARCHAR(50) PRIMARY KEY,
   source_total INT UNSIGNED NOT NULL DEFAULT 0,
