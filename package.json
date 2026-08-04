@@ -7,15 +7,18 @@
   "scripts": {
     "crawl": "tsx src/cli.ts crawl",
     "crawl:free": "tsx src/cli.ts crawl --scope=free",
+    "crawl:free-keypoints": "tsx src/cli.ts crawl --scope=free --missing-key-points",
     "crawl:vip": "tsx src/cli.ts crawl --scope=vip",
     "crawl:all": "tsx src/cli.ts crawl --scope=all",
     "stats": "tsx src/cli.ts stats",
     "export": "tsx src/cli.ts export",
+    "migrate:mysql": "tsx scripts/migrate-sqlite-to-mysql.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/**/*.test.ts"
   },
   "dependencies": {
-    "better-sqlite3": "^12.2.0"
+    "better-sqlite3": "^12.2.0",
+    "mysql2": "^3.23.2"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",

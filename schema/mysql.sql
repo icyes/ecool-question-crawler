@@ -1,4 +1,4 @@
-CREATE TABLE questions (
+CREATE TABLE IF NOT EXISTS questions (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   source_site VARCHAR(50) NOT NULL DEFAULT 'ecool',
   source_key CHAR(36) NOT NULL,
@@ -22,7 +22,7 @@ CREATE TABLE questions (
   KEY idx_source_updated (source_updated_at)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE TABLE question_answers (
+CREATE TABLE IF NOT EXISTS question_answers (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   question_id BIGINT UNSIGNED NOT NULL,
   explanation LONGTEXT,
@@ -34,4 +34,84 @@ CREATE TABLE question_answers (
   UNIQUE KEY uk_question_answer (question_id),
   CONSTRAINT fk_answer_question
     FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS crawl_runs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  mode VARCHAR(16) NOT NULL,
+  status VARCHAR(16) NOT NULL,
+  total_count INT UNSIGNED NOT NULL DEFAULT 0,
+  success_count INT UNSIGNED NOT NULL DEFAULT 0,
+  skipped_count INT UNSIGNED NOT NULL DEFAULT 0,
+  failed_count INT UNSIGNED NOT NULL DEFAULT 0,
+  started_at DATETIME(3) NOT NULL,
+  finished_at DATETIME(3),
+  error_message TEXT
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS crawl_items (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  run_id BIGINT UNSIGNED NOT NULL,
+  source_key CHAR(36) NOT NULL,
+  status VARCHAR(16) NOT NULL,
+  http_status INT,
+  retry_count INT UNSIGNED NOT NULL DEFAULT 0,
+  last_error TEXT,
+  completed_at DATETIME(3),
+  UNIQUE KEY uk_run_source (run_id, source_key),
+  KEY idx_crawl_item_status (run_id, status),
+  CONSTRAINT fk_crawl_item_run
+    FOREIGN KEY (run_id) REFERENCES crawl_runs(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS question_overrides (
+  question_id BIGINT UNSIGNED PRIMARY KEY,
+  title VARCHAR(500) NOT NULL,
+  category VARCHAR(100),
+  render_type VARCHAR(50),
+  difficulty DECIMAL(3,1),
+  description MEDIUMTEXT,
+  options_json JSON,
+  is_vip TINYINT(1) NOT NULL DEFAULT 0,
+  explanation LONGTEXT,
+  key_points MEDIUMTEXT,
+  access_level VARCHAR(16) NOT NULL,
+  content_hash CHAR(64) NOT NULL,
+  updated_at DATETIME(3) NOT NULL,
+  CONSTRAINT fk_override_question
+    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS question_edit_history (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  question_id BIGINT UNSIGNED NOT NULL,
+  action VARCHAR(16) NOT NULL,
+  snapshot_json JSON NOT NULL,
+  changed_at DATETIME(3) NOT NULL,
+  KEY idx_history_question (question_id, changed_at),
+  CONSTRAINT fk_history_question
+    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tag_categories (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  source_site VARCHAR(50) NOT NULL DEFAULT 'ecool',
+  source_tag_id BIGINT UNSIGNED,
+  source_name VARCHAR(100) NOT NULL,
+  display_name VARCHAR(100),
+  type VARCHAR(50),
+  exercise_count INT UNSIGNED NOT NULL DEFAULT 0,
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+  last_synced_at DATETIME(3),
+  created_at DATETIME(3) NOT NULL,
+  updated_at DATETIME(3) NOT NULL,
+  UNIQUE KEY uk_source_tag (source_site, source_tag_id),
+  KEY idx_tag_order (enabled, sort_order, id)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tag_category_sync_state (
+  source_site VARCHAR(50) PRIMARY KEY,
+  source_total INT UNSIGNED NOT NULL DEFAULT 0,
+  last_synced_at DATETIME(3) NOT NULL
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

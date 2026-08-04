@@ -52,6 +52,7 @@ test('database stores question and answer as an idempotent snapshot', () => {
     assert.equal(questions.length, 1);
     assert.equal(questions[0].title, '测试题（更新）');
     assert.equal(questions[0].explanation, '第二版答案');
+    assert.equal(database.hasKeyPoints(questions[0].sourceKey), true);
     assert.equal(questions[0].difficulty, 3);
     assert.deepEqual(database.getStats(), {
       total: 1,
@@ -88,6 +89,7 @@ test('database records a locked VIP answer without storing credentials', () => {
 
     const [question] = database.getAllQuestions();
     assert.equal(question.isVip, true);
+    assert.equal(database.hasKeyPoints(question.sourceKey), false);
     assert.equal(question.hasAnswer, false);
     assert.equal(question.accessLevel, 'locked');
   } finally {

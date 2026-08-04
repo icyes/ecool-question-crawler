@@ -20,6 +20,12 @@ export interface ListResponse {
   };
 }
 
+export interface DetailResponse {
+  code: number;
+  message: string;
+  data: QuestionDetail | null;
+}
+
 export interface QuestionDetail {
   id?: number;
   exerciseKey: string;
@@ -40,6 +46,7 @@ export interface CrawlerConfig {
   baseUrl: string;
   dataDir: string;
   databasePath: string;
+  databaseUrl: string;
   cookie: string;
   delayMinMs: number;
   delayMaxMs: number;
@@ -52,6 +59,7 @@ export interface CrawlOptions {
   scope: CrawlScope;
   limit?: number;
   refresh: boolean;
+  missingKeyPointsOnly: boolean;
 }
 
 export interface StoredQuestion {

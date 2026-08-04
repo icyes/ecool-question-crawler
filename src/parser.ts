@@ -1,4 +1,4 @@
-import type { QuestionDetail } from './types.js';
+import type { DetailResponse, QuestionDetail } from './types.js';
 
 const INITIAL_PROPS_MARKER = 'window.g_initialProps';
 
@@ -57,4 +57,16 @@ export function parseQuestionDetail(html: string): QuestionDetail {
   }
 
   return initialProps.data;
+}
+
+export function parseQuestionDetailResponse(response: DetailResponse): QuestionDetail {
+  if (response.code !== 0) {
+    throw new Error(`题目详情接口返回异常：${response.message || `code ${response.code}`}`);
+  }
+
+  if (!response.data?.exerciseKey || !response.data.title) {
+    throw new Error('题目详情接口缺少题目标识或标题');
+  }
+
+  return response.data;
 }

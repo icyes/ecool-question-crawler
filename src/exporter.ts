@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ExportFormat, StoredQuestion } from './types.js';
-import { CrawlerDatabase } from './database.js';
+import type { CrawlerStore } from './store.js';
 
 function yamlString(value: string): string {
   return JSON.stringify(value);
@@ -37,12 +37,12 @@ collectedAt: ${yamlString(question.lastCollectedAt)}
 ${description}${options}${explanation}${keyPoints}`;
 }
 
-export function exportData(
-  database: CrawlerDatabase,
+export async function exportData(
+  database: CrawlerStore,
   dataDir: string,
   format: ExportFormat,
-): { jsonPath?: string; markdownDir?: string; count: number } {
-  const questions = database.getAllQuestions();
+): Promise<{ jsonPath?: string; markdownDir?: string; count: number }> {
+  const questions = await database.getAllQuestions();
   const exportsDir = path.join(dataDir, 'exports');
   fs.mkdirSync(exportsDir, { recursive: true });
 

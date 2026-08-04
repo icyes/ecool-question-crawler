@@ -36,6 +36,7 @@ export function loadConfig(overrides: Partial<CrawlerConfig> = {}): CrawlerConfi
     baseUrl: overrides.baseUrl ?? 'https://fe.ecool.fun',
     dataDir,
     databasePath: overrides.databasePath ?? path.join(dataDir, 'ecool.db'),
+    databaseUrl: overrides.databaseUrl ?? process.env.DATABASE_URL ?? '',
     cookie,
     delayMinMs,
     delayMaxMs,

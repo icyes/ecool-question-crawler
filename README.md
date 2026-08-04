@@ -89,6 +89,16 @@ npm run crawl:free
 Remove-Item Env:ECOOL_LIMIT, Env:ECOOL_REFRESH
 ```
 
+只补采缺失的“题目要点”（需要有效会员 Cookie）：
+
+```powershell
+$env:ECOOL_COOKIE = Get-Clipboard
+npm run crawl:free-keypoints
+Remove-Item Env:ECOOL_COOKIE
+```
+
+该模式会跳过已有题目要点的记录，可在中断后安全续跑，并在开始前校验登录状态。
+
 也可以绕过 npm 的平台参数转发差异，直接调用入口：
 
 ```powershell
@@ -144,6 +154,7 @@ data/
 | `ECOOL_SCOPE` | `free` | `all`、`free` 或 `vip` |
 | `ECOOL_LIMIT` | 空 | 本次最多处理题目数 |
 | `ECOOL_REFRESH` | `false` | 是否刷新已有完整答案 |
+| `ECOOL_MISSING_KEY_POINTS_ONLY` | `false` | 只补采缺失的题目要点，必须提供 Cookie |
 | `ECOOL_EXPORT_FORMAT` | `all` | 导出格式 |
 
 ## SQLite 与 MySQL

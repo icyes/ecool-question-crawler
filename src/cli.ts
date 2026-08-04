@@ -1,5 +1,5 @@
 import { loadConfig } from './config.js';
-import { CrawlerDatabase } from './database.js';
+import { createCrawlerStore } from './store-factory.js';
 import { EcoolCrawler } from './crawler.js';
 import { exportData } from './exporter.js';
 import type { CrawlScope, ExportFormat } from './types.js';
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
   }
 
   const config = loadConfig();
-  const database = new CrawlerDatabase(config.databasePath);
+  const database = await createCrawlerStore(config);
 
   try {
     if (command === 'crawl') {
@@ -84,9 +84,17 @@ async function main(): Promise<void> {
         refresh:
           process.argv.includes('--refresh') ||
           /^(1|true|yes)$/i.test(process.env.ECOOL_REFRESH ?? ''),
+        missingKeyPointsOnly:
+          process.argv.includes('--missing-key-points') ||
+          /^(1|true|yes)$/i.test(
+            process.env.ECOOL_MISSING_KEY_POINTS_ONLY ?? '',
+          ),
       };
+      if (options.missingKeyPointsOnly && !config.cookie) {
+        throw new Error('补采题目要点前必须在当前终端设置 ECOOL_COOKIE');
+      }
       console.log(
-        `采集参数：scope=${options.scope}，limit=${options.limit ?? '全部'}，refresh=${options.refresh}`,
+        `采集参数：scope=${options.scope}，limit=${options.limit ?? '全部'}，refresh=${options.refresh}，missingKeyPointsOnly=${options.missingKeyPointsOnly}`,
       );
       await crawler.crawl(options);
       console.log('采集完成。');
@@ -94,12 +102,12 @@ async function main(): Promise<void> {
     }
 
     if (command === 'stats') {
-      console.table(database.getStats());
+      console.table(await database.getStats());
       return;
     }
 
     if (command === 'export') {
-      const result = exportData(
+      const result = await exportData(
         database,
         config.dataDir,
         parseFormat(valueAfter('--format') ?? process.env.ECOOL_EXPORT_FORMAT),
@@ -112,7 +120,7 @@ async function main(): Promise<void> {
 
     throw new Error(`未知命令：${command}`);
   } finally {
-    database.close();
+    await database.close();
   }
 }
 

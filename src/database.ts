@@ -245,6 +245,18 @@ export class CrawlerDatabase {
     return row?.hasAnswer === 1;
   }
 
+  hasKeyPoints(sourceKey: string): boolean {
+    const row = this.database
+      .prepare(
+        `SELECT LENGTH(TRIM(COALESCE(qa.key_points, ''))) > 0 AS hasKeyPoints
+         FROM questions q
+         JOIN question_answers qa ON qa.question_id = q.id
+         WHERE q.source_site = 'ecool' AND q.source_key = ?`,
+      )
+      .get(sourceKey) as { hasKeyPoints?: number } | undefined;
+    return row?.hasKeyPoints === 1;
+  }
+
   saveDetail(detail: QuestionDetail, sourceUrl: string): void {
     const collectedAt = nowIso();
     const isVip = Boolean(detail.vipLimit);
